@@ -8,18 +8,22 @@
 
 ## 安装
 
+在 DSH 的 **插件 → 添加插件** 中选择 **npm 官方源**，输入 `dsh-plugin-dev-browser` 安装。已有本地或 GitHub 版本时，请先停用旧版，只启用一个来源。
+
+### 通过 GitHub 安装
+
 目前支持 **Apple Silicon Mac**，已在 DeepSeek Harness `0.4.0-rc.2` 上验证。使用仓库地址安装无需 Node.js、Xcode 或手动编译。
 
 1. 打开 DSH 的 **插件 → 添加插件**，在顶部输入框中粘贴以下地址，安装源保持默认。
 
    ```text
-   https://github.com/robinlg/dsh-work-browser
+   https://github.com/robinlg/dsh-plugin-dev-browser
    ```
 
 2. 点击 **安装 → 立即启用**。如果 DSH 提示重启，请按提示操作。
 3. 点击左栏 **开发者浏览器**，输入网址。第一次打开网页时，插件会从 Electron 官方 GitHub Releases 下载 Electron `40.0.0`（约 109 MiB），按 [SHA-256 校验值](runtime/electron.sha256) 核验后解压。页面会显示准备进度，失败后可点 **重试**。
 
-运行环境缓存在 `~/Library/Caches/dsh-work-browser/`，后续打开网页会复用。仓库包含前端文件和 Apple Silicon 原生组件。需要 F12 调试时，请另行安装 [DSH Web DevTool](https://github.com/robinlg/dsh-web-devtool)。
+运行环境缓存在 `~/Library/Caches/dsh-work-browser/`，后续打开网页会复用。仓库包含前端文件和 Apple Silicon 原生组件。需要 F12 调试时，请另行安装 [DSH Web DevTool](https://github.com/robinlg/dsh-plugin-web-devtools)。
 
 ## 管理网站
 
@@ -35,7 +39,7 @@
 
 点击网页上方的 **AI 会话** 可以查看该标签对应的聊天。从左栏 **开发者浏览器 → 已打开** 返回原标签时，会显示原会话。
 
-在输入框上方切换工作区，草稿和引用会移到目标工作区。右侧网页和 DevTools 保持打开，后续网页引用也会加入新草稿。要让 Network 请求引用跟随切换，请使用 `dsh-web-devtool` 0.12.1 或更新版本。
+在输入框上方切换工作区，草稿和引用会移到目标工作区。右侧网页和 DevTools 保持打开，后续网页引用也会加入新草稿。要让 Network 请求引用跟随切换，请使用 `dsh-plugin-web-devtools` 0.12.1 或更新版本。
 
 - 从首页地址框、网站列表或最近访问打开网页时，优先使用空白会话。当前会话已有消息、草稿、终端或其他网页时，插件会新建独立会话。同一会话中已打开的网址会复用原标签。
 - 右键网站，可选择 **在当前会话打开** 或 **在新会话打开**。
@@ -48,7 +52,7 @@
 
 ## 调试网页
 
-浏览器可独立使用。需要调试网页时，请在 DSH 的 **插件 → 添加插件** 中粘贴 `https://github.com/robinlg/dsh-web-devtool` 并安装启用。如果已经装过独立版，可以直接使用。
+浏览器可独立使用。需要调试网页时，请在 DSH 的 **插件 → 添加插件** 中粘贴 `https://github.com/robinlg/dsh-plugin-web-devtools` 并安装启用。如果已经装过独立版，可以直接使用。
 
 打开 HTTP 或 HTTPS 网页，按 <kbd>F12</kbd> 或点击地址栏的代码图标。可以在 Network 面板查看请求、添加会话引用，再从草稿卡片定位到原请求。发送前请检查摘要中的域名、路径和请求 ID。
 
@@ -101,6 +105,6 @@ npm run test:desktop
 
 `npm start` 使用临时 DSH 配置启动，仍使用本仓库的 `.local/`。桌面测试使用独立的测试数据和本机调试端口。
 
-将 `dsh-web-devtool` 放在同级目录后，可运行 `npm run start:both` 联合试用，或运行 `npm run test:both` 验证调试和引用。追加 `-- --check-switch`、`-- --check-tools` 或 `-- --check-links --check-picker` 可单独验证会话切换、快捷键或引用后切换工作区。
+将 `dsh-plugin-web-devtools` 放在同级目录后，可运行 `npm run start:both` 联合试用，或运行 `npm run test:both` 验证调试和引用。追加 `-- --check-switch`、`-- --check-tools` 或 `-- --check-links --check-picker` 可单独验证会话切换、快捷键或引用后切换工作区。
 
 [网页标签与输入](src/browser.js) · [浏览器进程与调试授权](runtime/host.js) · [SDK 许可](runtime/DSH-SDK-LICENSE)

@@ -11,7 +11,16 @@ const pkg = JSON.parse(read(join(root, 'package.json')))
 if (process.env.GITHUB_REF_TYPE === 'tag') {
   assert.equal(process.env.GITHUB_REF_NAME, 'v' + pkg.version, 'Tag must match package.json')
 }
-let patch = read(join(root, 'cordis.patch.yml'))
+// Keep GitHub and linked installations on their original DSH identity.
+// Only the npm build uses the public name for package resolution and client loading.
+const patch = read(join(root, 'cordis.patch.yml'))
+const original = pkg.name
+pkg.name = pkg.npmPackageName
+delete pkg.npmPackageName
+assert.match(pkg.name, /^dsh-plugin-[a-z0-9-]+$/)
+assert.equal(pkg.repository.url, 'git+https://github.com/robinlg/' + pkg.name + '.git')
+assert.ok(patch.includes('name: ' + original + '\n'))
+const npmPatch = patch.replace('name: ' + original + '\n', 'name: ' + pkg.name + '\n')
 
 const stage = mkdtempSync(join(root, '.npm-pack-'))
 try {
@@ -22,7 +31,7 @@ try {
     copyFileSync(join(root, path), join(stage, path))
   }
   const manifest = join(stage, 'package.json')
-  writeFileSync(join(stage, 'cordis.patch.yml'), patch)
+  writeFileSync(join(stage, 'cordis.patch.yml'), npmPatch)
   writeFileSync(manifest, JSON.stringify(pkg))
   execFileSync('npm', ['run', 'build'], { cwd: stage, stdio: 'inherit' })
 

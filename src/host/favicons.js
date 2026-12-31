@@ -18,7 +18,7 @@ function readSite(origin, path, signal, redirects = 2) {
       {
         signal,
         headers: {
-          'User-Agent': 'dsh-work-browser/0.2 (+https://github.com/robinlg/dsh-work-browser)',
+          'User-Agent': 'dsh-plugin-dev-browser (+https://github.com/robinlg/dsh-plugin-dev-browser)',
           'Accept-Encoding': 'identity',
         },
       },

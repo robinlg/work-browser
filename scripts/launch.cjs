@@ -10,7 +10,9 @@ const dev = 'dsh-web-devtool',
   hub = 'dsh-work-browser'
 if (process.argv.includes('--both')) {
   const other = name === dev ? hub : dev
-  const folder = path.resolve(pluginRoot, '..', other)
+  const repo = other === dev ? 'dsh-plugin-web-devtools' : 'dsh-plugin-dev-browser'
+  const renamed = path.resolve(pluginRoot, '..', repo)
+  const folder = fs.existsSync(renamed) ? renamed : path.resolve(pluginRoot, '..', other)
   const manifest = path.join(folder, 'package.json')
   const sibling = fs.existsSync(manifest) && require(manifest)
   const client = sibling.exports?.['./client']
