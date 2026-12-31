@@ -133,7 +133,7 @@ module.exports = async function verifySessions({p, snap, home, act, nav, fixture
   await opened.nth(1).click()
   await panel(fresh).waitFor()
   await pageReady()
-  console.log('PASS · 返回原会话保留草稿和 DevTool，可切回新网站会话')
+  console.log('PASS · 返回原会话保留草稿和 DevTools Copilot，可切回新网站会话')
   const close = nav.locator('.wb-close-tab').first()
   await p.mouse.move(450,370)
   await canvas.focus()

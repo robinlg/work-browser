@@ -13,11 +13,11 @@ module.exports = async function verifyTools({p, wait, snap, home, openFixture}) 
     await p.locator('[data-plugin-package="work-browser"] > button').first().click()
     const detail = p.locator('[data-plugin-detail="work-browser"]')
     await detail.locator('[data-plugin-row]').filter({ hasText: 'work-browser' }).waitFor()
-    assert.equal(await p.locator('[data-plugin-package="devtool-bridge"]').count(), 0)
-    assert.equal(await detail.locator('[data-plugin-row]').filter({ hasText: 'devtool-bridge' }).count(), 0)
+    assert.equal(await p.locator('[data-plugin-package="devtools-copilot"]').count(), 0)
+    assert.equal(await detail.locator('[data-plugin-row]').filter({ hasText: 'devtools-copilot' }).count(), 0)
     await detail.locator('[data-plugin-row]').last().scrollIntoViewIfNeeded()
     await snap('work-browser')
-    console.log('PASS · 浏览器可独立运行，不安装 DevTool 或展示调试入口')
+    console.log('PASS · 浏览器可独立运行，不安装 DevTools Copilot 或展示调试入口')
     return
   }
   await p.locator('[data-web-devtool-toggle]:enabled:visible').waitFor()
@@ -66,7 +66,7 @@ module.exports = async function verifyTools({p, wait, snap, home, openFixture}) 
   await tools.waitFor({state:'detached'})
   console.log('PASS · 调试面板内 F12 关闭，地址栏 F12 再次打开')
   await p.locator('[data-sidebar-scrollport] > nav').getByText('插件', { exact: true }).click()
-  for (const name of ['work-browser', 'devtool-bridge']) {
+  for (const name of ['work-browser', 'devtools-copilot']) {
     await p.locator(`[data-plugin-package="${name}"] > button`).first().click()
     const detail = p.locator(`[data-plugin-detail="${name}"]`)
     const component = detail.locator('[data-plugin-row]').filter({ hasText: name })
@@ -74,7 +74,7 @@ module.exports = async function verifyTools({p, wait, snap, home, openFixture}) 
     assert.equal(await component.count(), 1)
     assert.equal(await detail.locator('[data-plugin-row]').filter({ hasText: '异常' }).count(), 0)
     if (name === 'work-browser') {
-      assert.equal(await detail.locator('[data-plugin-row]').filter({ hasText: 'devtool-bridge' }).count(), 0)
+      assert.equal(await detail.locator('[data-plugin-row]').filter({ hasText: 'devtools-copilot' }).count(), 0)
     }
     await component.scrollIntoViewIfNeeded()
     await component.getByRole('switch').waitFor()

@@ -7,8 +7,8 @@ import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
 
 const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8')
-assert.equal(JSON.parse(read('package.json')).dependencies?.['devtool-bridge'], undefined)
-assert.doesNotMatch(read('cordis.patch.yml'), /devtool-bridge/)
+assert.equal(JSON.parse(read('package.json')).dependencies?.['devtools-copilot'], undefined)
+assert.doesNotMatch(read('cordis.patch.yml'), /devtools-copilot/)
 
 const fresh = {
   version: 1,

@@ -79,7 +79,7 @@ function dock(url) {
   button.setAttribute('aria-pressed', String(!!url))
   if (!url) return
   frame = document.createElement('iframe')
-  frame.title = 'DevTool Bridge'
+  frame.title = 'DevTools Copilot'
   frame.src = url
   document.body.append(frame)
 }

@@ -1,6 +1,6 @@
 # Work Browser
 
-在 DeepSeek Harness 或 WorkBuddy Code 里打开独立浏览器，边看网页边调试。通过 [DevTool Bridge](https://github.com/robinlg/devtool-bridge) 的 Network 行末按钮，可以把选中的请求和响应加入当前对话草稿。
+在 DeepSeek Harness 或 WorkBuddy Code 里打开独立浏览器，边看网页边调试。通过 [DevTools Copilot](https://github.com/robinlg/devtools-copilot) 的 Network 行末按钮，可以把选中的请求和响应加入当前对话草稿。
 
 ## 选择安装方式
 
@@ -8,10 +8,10 @@
 
 | 环境 | 安装 | 打开与调试 |
 | --- | --- | --- |
-| DeepSeek Harness | [安装浏览器](plugins/dsh/README.md#安装)。需要调试时另装 DevTool Bridge | 左栏选择 **开发者浏览器**，打开网页后按 F12。可管理网站、恢复最近访问、切换会话和调整停靠位置 |
+| DeepSeek Harness | [安装浏览器](plugins/dsh/README.md#安装)。需要调试时另装 DevTools Copilot | 左栏选择 **开发者浏览器**，打开网页后按 F12。可管理网站、恢复最近访问、切换会话和调整停靠位置 |
 | WorkBuddy Code 编辑器模式 | [安装 Work Browser VSIX](plugins/workbuddy/README.md)。包内已含增强版 DevTools | 在命令面板运行 **Work Browser: 打开开发者浏览器**。点击地址栏右侧的 **DevTools**，在同一标签页查看 Network |
 
-如果想继续使用 **WorkBuddy Code 自带的浏览器**，请单独安装 [DevTool Bridge 扩展](https://github.com/robinlg/devtool-bridge/tree/main/plugins/workbuddy)。它在内置浏览器旁打开 Network 面板。Work Browser 有自己的浏览器和登录状态。
+如果想继续使用 **WorkBuddy Code 自带的浏览器**，请单独安装 [DevTools Copilot 扩展](https://github.com/robinlg/devtools-copilot/tree/main/plugins/workbuddy)。它在内置浏览器旁打开 Network 面板。Work Browser 有自己的浏览器和登录状态。
 
 ![Work Browser 在 DeepSeek Harness 中的首页](docs/home.png)
 
@@ -37,14 +37,14 @@
 
 ## 开发与打包
 
-在仓库根目录用 Node.js 24 执行 `npm install`。仅构建和测试浏览器核心、DSH 客户端时可独立使用本仓库。打包 WorkBuddy 扩展或做 DSH 联调时，请把两个仓库放在同一父目录下，目录名分别为 `work-browser` 和 `devtool-bridge`。
+在仓库根目录用 Node.js 24 执行 `npm install`。仅构建和测试浏览器核心、DSH 客户端时可独立使用本仓库。打包 WorkBuddy 扩展或做 DSH 联调时，请把两个仓库放在同一父目录下，目录名分别为 `work-browser` 和 `devtools-copilot`。
 
 | 命令 | 用途 |
 | --- | --- |
 | `npm test` | 检查共享运行时、DSH 网站与会话逻辑、WorkBuddy 引用格式 |
 | `npm run build` | 生成 DSH 的 [dist/client.js](dist/client.js)，修改客户端或共享输入模块后需同步更新 |
 | `npm run pack:dsh` | 在 release 目录生成 DSH 专用的 npm 压缩包 |
-| `npm run pack:workbuddy` | 从同级 DevTool Bridge 仓库打入增强面板和请求处理模块，生成独立 VSIX |
+| `npm run pack:workbuddy` | 从同级 DevTools Copilot 仓库打入增强面板和请求处理模块，生成独立 VSIX |
 | `npm run test:desktop` | 在隔离的 DSH 实例中验证浏览器 |
 | `npm run test:both` | 在 DSH 中联合验证浏览器、调试面板和会话引用 |
 | `npm run test:workbuddy` | 使用上一步生成的 VSIX 和模拟网页验证 Network 引用，默认不写入聊天 |

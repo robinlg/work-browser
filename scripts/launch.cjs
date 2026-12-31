@@ -6,7 +6,7 @@ const pluginRoot = path.resolve(__dirname, '..')
 const verify = process.argv.includes('--verify')
 const name = require('../package.json').name
 const plugins = new Map([[name, pluginRoot]])
-const dev = 'devtool-bridge',
+const dev = 'devtools-copilot',
   hub = 'work-browser'
 if (process.argv.includes('--both')) {
   const other = name === dev ? hub : dev

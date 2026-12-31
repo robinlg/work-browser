@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 
 const root = resolve(import.meta.dirname, '..')
-const bridge = resolve(root, '../devtool-bridge')
+const bridge = resolve(root, '../devtools-copilot')
 const pkg = JSON.parse(readFileSync(join(root, 'plugins/workbuddy/package.json')))
 const stage = mkdtempSync(join(tmpdir(), 'work-browser-vsix-'))
 const out = join(root, 'release')

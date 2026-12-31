@@ -23,7 +23,7 @@
 2. 点击 **安装 → 立即启用**。如果 DSH 提示重启，请按提示操作。
 3. 点击左栏 **开发者浏览器**，输入网址。第一次打开网页时，插件会从 Electron 官方 GitHub Releases 下载 Electron `40.0.0`（约 109 MiB），按 [SHA-256 校验值](../../packages/runtime/electron.sha256) 核验后解压。页面会显示准备进度，失败后可点 **重试**。
 
-运行环境缓存在 `~/Library/Caches/dsh-work-browser/`，后续打开网页会复用。仓库包含前端文件和 Apple Silicon 原生组件。需要 F12 调试时，请另行安装 [DevTool Bridge](https://github.com/robinlg/devtool-bridge)。
+运行环境缓存在 `~/Library/Caches/dsh-work-browser/`，后续打开网页会复用。仓库包含前端文件和 Apple Silicon 原生组件。需要 F12 调试时，请另行安装 [DevTools Copilot](https://github.com/robinlg/devtools-copilot)。
 
 ## 管理网站
 
@@ -39,7 +39,7 @@
 
 点击网页上方的 **AI 会话** 可以查看该标签对应的聊天。从左栏 **开发者浏览器 → 已打开** 返回原标签时，会显示原会话。
 
-在输入框上方切换工作区，草稿和引用会移到目标工作区。右侧网页和 DevTools 保持打开，后续网页引用也会加入新草稿。要让 Network 请求引用跟随切换，请使用 `devtool-bridge` 0.12.1 或更新版本。
+在输入框上方切换工作区，草稿和引用会移到目标工作区。右侧网页和 DevTools 保持打开，后续网页引用也会加入新草稿。要让 Network 请求引用跟随切换，请使用 `devtools-copilot` 0.12.1 或更新版本。
 
 - 从首页地址框、网站列表或最近访问打开网页时，优先使用空白会话。当前会话已有消息、草稿、终端或其他网页时，插件会新建独立会话。同一会话中已打开的网址会复用原标签。
 - 右键网站，可选择 **在当前会话打开** 或 **在新会话打开**。
@@ -54,7 +54,7 @@
 
 ## 调试网页
 
-浏览器可独立使用。需要调试网页时，请在 DSH 的 **插件 → 添加插件** 中粘贴 `https://github.com/robinlg/devtool-bridge` 并安装启用。如果已经装过独立版，可以直接使用。
+浏览器可独立使用。需要调试网页时，请在 DSH 的 **插件 → 添加插件** 中粘贴 `https://github.com/robinlg/devtools-copilot` 并安装启用。如果已经装过独立版，可以直接使用。
 
 打开 HTTP 或 HTTPS 网页，按 <kbd>F12</kbd> 或点击地址栏的代码图标。可以在 Network 面板查看请求、添加会话引用，再从草稿卡片定位到原请求。发送前请检查摘要中的域名、路径和请求 ID。
 
@@ -80,7 +80,7 @@
 
 [宿主端入口](host/index.js) 由 DSH 直接加载。修改前端源码后运行 `npm run build`，并将生成的 [dist/client.js](../../dist/client.js) 一同提交。
 
-[scripts/](../../scripts/) 下的两个 `.command` 分别用于单独启动浏览器和与 DevTool 联合试用。以下 npm 命令均在插件根目录执行。
+[scripts/](../../scripts/) 下的两个 `.command` 分别用于单独启动浏览器和与 DevTools Copilot 联合试用。以下 npm 命令均在插件根目录执行。
 
 仅在修改原生组件或准备本地离线运行环境时需要 `npm run setup`。在 Apple Silicon Mac 上安装 Xcode Command Line Tools 和 Node.js 头文件，将 DSH 放在 `/Applications`。脚本会用 DSH 自带的 frame-forwarding SDK 重建 `plugins/dsh/native/bridge.node`，并下载、校验和解压 Electron 到 `.runtime/`。启动时优先使用该目录。
 
@@ -107,6 +107,6 @@ npm run test:desktop
 
 `npm start` 使用临时 DSH 配置启动，仍使用本仓库的 `.local/`。桌面测试使用独立的测试数据和本机调试端口。
 
-将 `devtool-bridge` 放在同级目录后，可运行 `npm run start:both` 联合试用，或运行 `npm run test:both` 验证调试和引用。追加 `-- --check-switch`、`-- --check-tools` 或 `-- --check-links --check-picker` 可单独验证会话切换、快捷键或引用后切换工作区。
+将 `devtools-copilot` 放在同级目录后，可运行 `npm run start:both` 联合试用，或运行 `npm run test:both` 验证调试和引用。追加 `-- --check-switch`、`-- --check-tools` 或 `-- --check-links --check-picker` 可单独验证会话切换、快捷键或引用后切换工作区。
 
 [网页标签与输入](client/browser.js) · [浏览器进程与调试授权](../../packages/runtime/host.js) · [SDK 许可](native/DSH-SDK-LICENSE)

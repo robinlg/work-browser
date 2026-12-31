@@ -41,7 +41,7 @@
   "devDependencies": {
     "playwright": "1.58.2"
   },
-  "description": "在 DeepSeek Harness 和 WorkBuddy Code 中浏览网页，配合 DevTool Bridge 将网络请求引用到会话草稿。",
+  "description": "在 DeepSeek Harness 和 WorkBuddy Code 中浏览网页，配合 DevTools Copilot 将网络请求引用到会话草稿。",
   "scripts": {
     "start": "node scripts/launch.cjs",
     "test": "node tests/shared/runtime.mjs && node tests/dsh/checks.mjs && node --test tests/workbuddy/chat-context.cjs",

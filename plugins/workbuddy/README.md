@@ -9,7 +9,7 @@
 3. 点击地址栏右侧的 **DevTools** 或按 F12，在下方的 Network 面板打开后刷新网页，或触发要检查的请求。
 4. 悬停请求行，点击名称列末尾的图标。会话草稿中的标签只显示接口名。悬停查看 HTTP 状态、路径、返回结果、参数、耗时和来源，点击标签查看完整引用。
 
-[Work Browser](https://github.com/robinlg/work-browser) 安装包已包含 DevTool Bridge 的调试和请求处理模块，无需再安装其他扩展或添加远程调试参数。若想调试 IDE 内置浏览器，请使用独立的 [DevTool Bridge](https://github.com/robinlg/devtool-bridge) 扩展。
+[Work Browser](https://github.com/robinlg/work-browser) 安装包已包含 DevTools Copilot 的调试和请求处理模块，无需再安装其他扩展或添加远程调试参数。若想调试 IDE 内置浏览器，请使用独立的 [DevTools Copilot](https://github.com/robinlg/devtools-copilot) 扩展。
 
 ## 引用和隐私
 
