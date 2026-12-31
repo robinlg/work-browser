@@ -4,7 +4,6 @@ import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, rename, rm, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
 const run = promisify(execFile)
@@ -13,7 +12,6 @@ const archive = 'electron-v' + version + '-darwin-arm64.zip'
 const download = 'https://github.com/electron/electron/releases/download/v' + version + '/' + archive
 const expected = readFileSync(new URL('./electron.sha256', import.meta.url), 'utf8').split(' ')[0]
 const executable = 'Electron.app/Contents/MacOS/Electron'
-const local = fileURLToPath(new URL('../.runtime/' + executable, import.meta.url))
 
 export async function verifyArchive(path) {
   const hash = createHash('sha256')
@@ -23,7 +21,8 @@ export async function verifyArchive(path) {
 
 // Download only when opening a page. Use a versioned user cache so reinstalls
 // and concurrent tabs share a complete runtime without modifying node_modules.
-export function prepareRuntime(signal) {
+export function prepareRuntime(signal, localRuntime) {
+  const local = localRuntime && join(localRuntime, executable)
   const cache = join(homedir(), 'Library', 'Caches', 'dsh-work-browser')
   const dest = join(cache, archive.slice(0, -4) + '-' + expected.slice(0, 12))
   const cached = join(dest, executable)
@@ -58,11 +57,11 @@ export function prepareRuntime(signal) {
     }
   }
   return {
-    path: () => existsSync(local) ? local : cached,
+    path: () => (local && existsSync(local)) ? local : cached,
     async poll() {
       if (process.platform !== 'darwin' || process.arch !== 'arm64')
         throw Error('开发者浏览器目前仅支持 Apple Silicon Mac')
-      if (existsSync(local) || existsSync(cached)) return {}
+      if ((local && existsSync(local)) || existsSync(cached)) return {}
       if (!task) {
         progress = '正在准备浏览器…'
         // Retain a failure until a poll observes it, even if it happened

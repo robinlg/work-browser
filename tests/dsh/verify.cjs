@@ -529,7 +529,7 @@ module.exports = async function verify({ chromium, dir, root, child, stop }) {
 
     const api = await listen((req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' })
-      res.end(JSON.stringify({ code: 48291, data: 'PRIVATE_RESPONSE' }))
+      res.end(JSON.stringify({ code: 48291, data: 'order-result', accessToken: 'PRIVATE_RESPONSE' }))
     })
     const page = (
       await listen((req, res) => {
@@ -537,7 +537,7 @@ module.exports = async function verify({ chromium, dir, root, child, stop }) {
         res.end(
           '<title>Local Orders</title><button onclick="fetch(\'' +
             api +
-            '/v2/orders?key=PRIVATE_QUERY\')">GET orders</button>',
+            '/v2/orders?key=order-filter&apiKey=PRIVATE_QUERY\')">GET orders</button>',
         )
       })
     ).replace('127.0.0.1', 'localhost')
@@ -558,10 +558,10 @@ module.exports = async function verify({ chromium, dir, root, child, stop }) {
     await cell.locator('devtools-floating-button').click()
     await wait(450)
     const result = await text.innerText()
-    for (const field of [page, api, '/v2/orders', '48291'])
+    for (const field of [page, api, '/v2/orders', '48291', 'order-filter', 'order-result', '[已隐藏]'])
       assert.ok(result.includes(field), 'Missing ' + field)
     assert.ok(!result.includes('PRIVATE_'))
-    console.log('跨主机、跨端口、非 /api/ 请求引用通过，已排除参数和响应正文')
+    console.log('跨来源请求保留普通查询参数和响应正文，过滤页面查询串、API 密钥和响应令牌')
     await snap('generic')
     await icon.click()
     await snap('generic-end')

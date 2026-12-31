@@ -1,5 +1,5 @@
 - insert:
     - id: frame-forwarding
       name: '@deepseek-ai/dsh-frame-forwarding'
-    - id: dsh-work-browser
-      name: dsh-work-browser
+    - id: work-browser
+      name: work-browser

@@ -1,14 +1,25 @@
 import { createFavicons } from './favicons.js'
-import { runtime } from '../../runtime/host.js'
+import { createRuntime } from '../../../packages/runtime/host.js'
 import { createLibrary } from './library.js'
 import { fileURLToPath } from 'node:url'
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { withExamples } from './examples.js'
+function runtime(ctx, root) {
+  const browser = createRuntime(root, {
+    getFrames: () => ctx.get('frameForwarding'),
+    localRuntime: fileURLToPath(new URL('../../../.runtime/', import.meta.url)),
+  })
+  ctx.provide('workBrowserBridge', { version: 1, connect: browser.connect })
+  ctx.effect(() => browser.close, 'Work browser runtime')
+  return browser.request
+}
+
 export const inject = ['connection']
 export function apply(ctx) {
-  const legacy = fileURLToPath(new URL('../../.local/', import.meta.url))
+  // Preserve bookmarks and Chromium sessions across the package rename.
+  const legacy = fileURLToPath(new URL('../../../.local/', import.meta.url))
   const home = process.env.DSH_HOME || join(homedir(), '.dsh')
   const root = process.env.DSH_WORK_BROWSER_DATA ||
     (existsSync(legacy) ? legacy : join(home, 'dsh-work-browser'))
@@ -18,7 +29,7 @@ export function apply(ctx) {
   ctx.effect(
     () =>
       ctx.connection.fetch.register({
-        path: '/api/dsh-work-browser',
+        path: '/api/work-browser',
         methods: ['POST'],
         requestBody: 'buffered',
         async fetch(req) {
@@ -26,6 +37,7 @@ export function apply(ctx) {
           try {
             if (req.headers.get('content-type') !== 'application/json') throw Error('JSON only')
             const { op, data, ...args } = await req.json()
+            if (op === 'engine') return reply({ engine: process.env.DSH_WORK_BROWSER_ENGINE === 'native' ? 'native' : 'chromium' })
             if (op === 'library') return reply({ data: withExamples(await library.get()) })
             if (op === 'favicon') {
               const src = await favicon(args.origin, withExamples(await library.get()))

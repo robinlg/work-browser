@@ -1,8 +1,7 @@
-// No debug listener. The only peer is the DSH plugin host that spawned this process.
+// No debug listener. The only peer is the plugin host that spawned this process.
 const { app, BrowserWindow, webContents, session, screen } = require('electron')
 const { createInterface } = require('node:readline')
 const { Socket } = require('node:net')
-const { create } = require('./bridge.node')
 const out = new Socket({ fd: 3, writable: true, readable: false })
 const trace = (...args) => {
   if (process.env.WB_TRACE)
@@ -108,7 +107,7 @@ function dispose(t) {
     if (!t.w.isDestroyed()) t.w.session.flushStorageData()
     t.win.destroy()
   }
-  t.gpu.stop()
+  t.gpu?.stop()
 }
 function navigate(t, url) {
   if (!web(url)) throw Error('请输入有效的 HTTP(S) 地址')
@@ -116,9 +115,69 @@ function navigate(t, url) {
   state(t, { error: '' })
   t.w.loadURL(url).catch(() => {})
 }
-async function newTab({ id, tx, url, partition }) {
-  const gpu = create()
-  for (let i = 0; ; i++) {
+function jpegFrames(t) {
+  // Bound the queue to one in-flight frame plus the newest paint. A lost
+  // webview message or a suspended decoder must not stall the tab forever.
+  let pending, inFlight, watchdog, repaint, failures = 0
+  function flush() {
+    if (inFlight || !pending || !t.view?.visible) return
+    const image = pending
+    pending = null
+    const id = ++t.n
+    const jpeg = image.toJPEG(88).toString('base64')
+    inFlight = id
+    watchdog = setTimeout(() => {
+      inFlight = undefined
+      if (++failures >= 3) {
+        send(t, 'frameError', '网页画面传输超时，请刷新重试')
+        pending = null
+        return
+      }
+      // A static page may never paint again. Retransmit it if nothing newer arrived.
+      pending ??= image
+      flush()
+    }, 1800)
+    send(t, 'frame', { id, jpeg })
+  }
+  t.ack = id => {
+    if (id !== inFlight) return
+    clearTimeout(watchdog)
+    inFlight = undefined
+    if (failures >= 3) send(t, 'frameError', '')
+    failures = 0
+    flush()
+  }
+  t.release = () => {
+    clearTimeout(watchdog)
+    clearTimeout(repaint)
+    inFlight = pending = null
+  }
+  function paint(image) {
+    if (!t.view?.visible || image.isEmpty()) return
+    clearTimeout(repaint)
+    pending = image
+    flush()
+  }
+  t.w.on('paint', (_event, _dirty, image) => paint(image))
+  // The initial paint can precede the first visible viewport. If invalidation
+  // produces no new paint, ask the offscreen window for its current image.
+  t.refresh = () => {
+    if (!t.view?.visible) return
+    clearTimeout(repaint)
+    const view = t.view, seq = t.n
+    repaint = setTimeout(async () => {
+      try {
+        const image = await t.w.capturePage(undefined, { stayHidden: true, stayAwake: true })
+        if (tabs.get(t.id) === t && t.view === view && seq === t.n && !pending) paint(image)
+      } catch { /* A resize or closed tab can cancel capture. */ }
+    }, 900)
+    t.w.invalidate()
+  }
+  t.w.on('did-stop-loading', t.refresh)
+}
+async function newTab({ id, tx, url, partition, jpeg }) {
+  const gpu = jpeg ? null : require('../../plugins/dsh/native/bridge.node').create()
+  for (let i = 0; gpu; i++) {
     try {
       gpu.start(tx)
       break
@@ -137,7 +196,7 @@ async function newTab({ id, tx, url, partition }) {
     useContentSize: true,
     webPreferences: {
       session: ses,
-      offscreen: { useSharedTexture: true },
+      offscreen: jpeg ? true : { useSharedTexture: true },
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
@@ -150,7 +209,7 @@ async function newTab({ id, tx, url, partition }) {
   const w = win.webContents,
     t = { id, gpu, w, win, epoch: 0, n: 0 }
   tabs.set(id, t)
-  w.setFrameRate(60)
+  w.setFrameRate(jpeg ? 20 : 60)
   const guard = (e, raw) => {
     if (!web(raw)) e.preventDefault()
   }
@@ -199,7 +258,8 @@ async function newTab({ id, tx, url, partition }) {
     t.frame?.release()
     t.frame = null
   }
-  w.on('paint', (event) => {
+  if (jpeg) jpegFrames(t)
+  else w.on('paint', (event) => {
     const tex = event.texture
     if (!tex) {
       if (t.n < 2) trace('paint not ready')
@@ -298,7 +358,7 @@ async function newTab({ id, tx, url, partition }) {
       t.timer = setTimeout(pump, t.view?.visible === false ? 160 : waiting ? 1 : 12)
     }
   }
-  pump()
+  if (gpu) pump()
   w.debugger.on('message', (_, method, params, sessionId) => {
     if (t.lease)
       send(t, 'cdp', {
@@ -362,6 +422,21 @@ async function command(m) {
       return
     case 'cancel':
       w.stop()
+      return
+    case 'frameAck':
+      return t.ack?.(m.frameId)
+    case 'viewport':
+      if (t.gpu) throw Error('需要共享纹理通道')
+      t.release()
+      t.view = { visible: m.visible, width: m.width, height: m.height }
+      if (m.visible) {
+        t.win.setContentSize(m.width, m.height)
+        w.startPainting()
+        t.refresh()
+      } else {
+        void pageFocus(t, false)
+        w.stopPainting()
+      }
       return
     case 'dragSize':
       // Keep intermediate paints in one stream. A final viewport request,

@@ -20,8 +20,12 @@ test-results/
 
 # Installed by npm run setup
 /.runtime/
-!/runtime/bridge.node
+!/plugins/dsh/native/bridge.node
 
 # DSH loads the bundled client directly from a checkout.
 !/dist/
 !/dist/client.js
+
+# Local packages
+/.npm-pack-*/
+/release/

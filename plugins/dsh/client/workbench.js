@@ -2,7 +2,7 @@ function apply(ctx) {
   const side = ctx.sidebarRight,
     HOME = 'work-browser-home',
     BOOK = 'work-browser-bookmarks',
-    id = 'dsh-work-browser/'
+    id = 'work-browser/'
   const roots = new Map(),
     bindings = new Map(),
     sessions = new Map(),

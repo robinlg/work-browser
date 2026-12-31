@@ -18,11 +18,12 @@ const web = (url) => {
     return false
   }
 }
-export function runtime(ctx, root) {
+// The DSH host consumes shared textures. A local editor extension can instead
+// receive bounded JPEG frames over the same private pipe as browser events.
+export function createRuntime(root, { getFrames, onFrame, localRuntime }) {
   const controller = new AbortController()
-  const electron = prepareRuntime(controller.signal)
+  const electron = prepareRuntime(controller.signal, localRuntime)
   const tabs = new Map()
-  const defaultEngine = process.env.DSH_WORK_BROWSER_ENGINE === 'native' ? 'native' : 'chromium'
   let current,
     idle,
     closed = false,
@@ -113,6 +114,10 @@ export function runtime(ctx, root) {
     return current
   }
   function receive(tab, event, data) {
+    if (event === 'frame') {
+      onFrame?.(tab.key, data)
+      return
+    }
     if (event === 'cdp' || event === 'detached') {
       if (tab.debug?.lease !== data.lease) return
       if (event === 'cdp') tab.debug.listener?.(data.message)
@@ -125,7 +130,7 @@ export function runtime(ctx, root) {
     if (event === 'state') tab.state = { ...tab.state, ...data }
     if (event === 'cursor') tab.cursor = data
     if (event === 'popup' && web(data)) tab.popup = data
-    if (event === 'failure') tab.error = data
+    if (event === 'failure' || event === 'frameError') tab.error = data
     tab.revision++
   }
   async function dispose(tab) {
@@ -197,46 +202,45 @@ export function runtime(ctx, root) {
       throw e
     }
   }
-  ctx.provide('workBrowserBridge', { version: 1, connect })
-  const sweep = setInterval(() => {
+  const sweep = onFrame ? undefined : setInterval(() => {
     for (const tab of tabs.values()) if (Date.now() - tab.last > 180000) void dispose(tab)
   }, 30000)
-  sweep.unref()
-  ctx.effect(
-    () => async () => {
-      closed = true
-      controller.abort()
-      clearTimeout(idle)
-      clearInterval(sweep)
-      tickets.clear()
-      await Promise.all([...tabs.values()].map(dispose))
-      current?.stop()
-    },
-    'Work browser runtime',
-  )
-  return async function request(op, args) {
-    if (op === 'engine') return { engine: defaultEngine }
+  sweep?.unref()
+  async function close() {
+    closed = true
+    controller.abort()
+    clearTimeout(idle)
+    clearInterval(sweep)
+    tickets.clear()
+    await Promise.all([...tabs.values()].map(dispose))
+    current?.stop()
+  }
+  return { request, connect, close }
+
+  async function request(op, args) {
     const { key, url } = args
     if (!validKey(key) || closed) throw Error('无效工作标签')
     if (op === 'prepare') return electron.poll()
     if (op === 'create') {
       if (tabs.has(key) || !web(url) || typeof args.workspace !== 'string' || !args.workspace)
         throw Error('无法打开该地址')
-      const ff = ctx.get('frameForwarding')
+      const ff = getFrames?.()
       const tab = { key, state: {}, ff, last: Date.now(), revision: 0 }
       tabs.set(key, tab)
       try {
-        if (!(await ff?.capabilities())?.supported) throw Error('当前 DSH 不支持 GPU 共享纹理')
-        tab.channel = await ff.channel()
-        if (tab.disposed) {
-          await ff.close(tab.channel.rx)
-          throw Error('已关闭')
+        if (!onFrame) {
+          if (!(await ff?.capabilities())?.supported) throw Error('当前 DSH 不支持 GPU 共享纹理')
+          tab.channel = await ff.channel()
+          if (tab.disposed) {
+            await ff.close(tab.channel.rx)
+            throw Error('已关闭')
+          }
         }
         tab.runner = launch()
         const partition = createHash('sha256').update(args.workspace).digest('hex').slice(0, 32)
-        await tab.runner.call(key, 'create', { url, tx: tab.channel.tx, partition })
+        await tab.runner.call(key, 'create', { url, tx: tab.channel?.tx, jpeg: !!onFrame, partition })
         if (tab.disposed) throw Error('已关闭')
-        return { rx: tab.channel.rx }
+        return { rx: tab.channel?.rx }
       } catch (e) {
         await dispose(tab)
         throw e
@@ -256,6 +260,14 @@ export function runtime(ctx, root) {
       return args.revision === revision ? { revision } : { revision, state, cursor, error, popup }
     }
     if (op === 'go' && !web(url)) throw Error('地址无效')
+    if (onFrame && op === 'frameAck' && Number.isSafeInteger(args.frameId))
+      return tab.runner.call(key, op, { frameId: args.frameId })
+    if (onFrame && op === 'viewport') {
+      const { width, height, visible } = args
+      if (![width, height].every(n => Number.isInteger(n) && n >= 12 && n <= 4096) ||
+          width * height > 4194304) throw Error('无效网页尺寸')
+      return tab.runner.call(key, op, { width, height, visible: visible === true })
+    }
     if (op === 'dragSize') {
       const { version, width, height } = args
       if (!Number.isSafeInteger(version) || version < 1 ||

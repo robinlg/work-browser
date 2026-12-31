@@ -6,13 +6,11 @@ const pluginRoot = path.resolve(__dirname, '..')
 const verify = process.argv.includes('--verify')
 const name = require('../package.json').name
 const plugins = new Map([[name, pluginRoot]])
-const dev = 'dsh-web-devtool',
-  hub = 'dsh-work-browser'
+const dev = 'devtool-bridge',
+  hub = 'work-browser'
 if (process.argv.includes('--both')) {
   const other = name === dev ? hub : dev
-  const repo = other === dev ? 'dsh-plugin-web-devtools' : 'dsh-plugin-dev-browser'
-  const renamed = path.resolve(pluginRoot, '..', repo)
-  const folder = fs.existsSync(renamed) ? renamed : path.resolve(pluginRoot, '..', other)
+  const folder = path.resolve(pluginRoot, '..', other)
   const manifest = path.join(folder, 'package.json')
   const sibling = fs.existsSync(manifest) && require(manifest)
   const client = sibling.exports?.['./client']
@@ -103,7 +101,7 @@ if (verify && work) {
   )
   const secondWorkspace = path.join(home, 'second-workspace')
   fs.mkdirSync(secondWorkspace)
-  fs.writeFileSync(helper + '/client.js', fs.readFileSync(work + '/tests/test-session.js', 'utf8')
+  fs.writeFileSync(helper + '/client.js', fs.readFileSync(work + '/tests/dsh/test-session.js', 'utf8')
     .replace("'__TEST_WORKSPACE__'", JSON.stringify(secondWorkspace)))
   settings.dsh.profile.bundles.push('web-devtool-session-test')
 }
@@ -132,7 +130,7 @@ console.log([...plugins.keys()].join(' + '), '· 隔离实例', root)
 if (debug) console.log('调试端口仅在本机运行，随隔离实例退出而关闭。请仅使用测试账号。')
 console.log(
   work
-    ? '点击左侧「浏览器」打开工作台。'
+    ? '点击左侧「开发者浏览器」打开首页。'
     : '从 DSH 右侧打开「浏览器」，打开网页后点击地址栏旁的代码图标。',
 )
 const stop = () => {
@@ -145,4 +143,4 @@ child.once('error', (e) => {
   process.exitCode = 1
 })
 if (verify)
-  require(path.join(work || pluginRoot, 'tests', 'verify.cjs'))({ chromium, dir, root, child, stop })
+  require(path.join(work || pluginRoot, 'tests', 'dsh', 'verify.cjs'))({ chromium, dir, root, child, stop })

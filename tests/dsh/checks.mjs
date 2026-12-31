@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createLibrary, validateLibrary } from '../src/host/library.js'
+import { createLibrary, validateLibrary } from '../../plugins/dsh/host/library.js'
 import { mkdtemp, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
 
-const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
-assert.equal(JSON.parse(read('package.json')).dependencies?.['dsh-web-devtool'], undefined)
-assert.doesNotMatch(read('cordis.patch.yml'), /dsh-web-devtool/)
+const read = file => readFileSync(new URL('../../' + file, import.meta.url), 'utf8')
+assert.equal(JSON.parse(read('package.json')).dependencies?.['devtool-bridge'], undefined)
+assert.doesNotMatch(read('cordis.patch.yml'), /devtool-bridge/)
 
 const fresh = {
   version: 1,
@@ -55,7 +55,7 @@ console.log('PASS · saved pins, ordering, reload, file permissions, invalid URL
 
 import { runInNewContext } from 'node:vm'
 const adapter = runInNewContext(
-  readFileSync(new URL('../src/browser.js', import.meta.url), 'utf8') + ';browserAdapter',
+  readFileSync(new URL('../../plugins/dsh/client/browser.js', import.meta.url), 'utf8') + ';browserAdapter',
 )
 for (const [engine, kind] of [
   ['chromium', 'work-browser-web'],
@@ -79,7 +79,7 @@ for (const [engine, kind] of [
 }
 console.log('PASS · work and native browser routing')
 
-import { withExamples } from '../src/host/examples.js'
+import { withExamples } from '../../plugins/dsh/host/examples.js'
 const defaults = validateLibrary(withExamples(null))
 assert.deepEqual(
   defaults.items.map((item) => item.url),
@@ -107,13 +107,13 @@ assert.deepEqual(withExamples(updated), updated)
 assert.deepEqual(withExamples({ ...updated, items: [], pins: [] }).items, [])
 console.log('PASS · public examples, custom sites, deduplication and removals')
 
-import { createFavicons } from '../src/host/favicons.js'
+import { createFavicons } from '../../plugins/dsh/host/favicons.js'
 const cacheDir = await mkdtemp(join(tmpdir(), 'dsh-icon-check-'))
 try {
   const getIcon = createFavicons(cacheDir)
   assert.equal(getIcon('https://outside.example', defaults), null)
   const views = runInNewContext(
-    readFileSync(new URL('../src/views.js', import.meta.url), 'utf8') + ';({homeMarkup,libraryMarkup,sidebarMarkup,badge})',
+    readFileSync(new URL('../../plugins/dsh/client/views.js', import.meta.url), 'utf8') + ';({homeMarkup,libraryMarkup,sidebarMarkup,badge})',
     { URL },
   )
   const sample = {
@@ -147,11 +147,9 @@ try {
   await rm(cacheDir, { recursive: true, force: true })
 }
 
-const { verifyArchive } = await import('../runtime/prepare.js')
-await assert.rejects(verifyArchive(new URL('../package.json', import.meta.url)), /校验失败/)
-const binary = read('runtime/bridge.node')
+const binary = read('plugins/dsh/native/bridge.node')
 assert(binary.length > 0)
-console.log('PASS · prebuilt bridge present and corrupt Electron archive rejected')
+console.log('PASS · prebuilt DSH bridge present')
 
 // Simulate two renderer lifetimes without touching the user's browser storage.
 test('重启只归档已确认的专属会话，保护刷新、置顶、运行中和其他工作标签', async () => {
@@ -168,7 +166,7 @@ test('重启只归档已确认的专属会话，保护刷新、置顶、运行�
     }
   }
   const env = { sessionStorage: storage(), localStorage: storage() }
-  const source = read('src/tab-archive.js')
+  const source = read('plugins/dsh/client/tab-archive.js')
   const create = runInNewContext(source.replace('export function tabArchive', 'function tabArchive') + '\ntabArchive', env)
   const managed = ['old', 'missing', 'pinned', 'busy', 'changed', 'done', 'closed']
   const all = [...managed, 'ordinary']

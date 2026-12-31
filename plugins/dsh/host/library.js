@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import backgrounds from '../backgrounds.json' with { type: 'json' }
+import backgrounds from '../client/backgrounds.json' with { type: 'json' }
 
 // Only persist shortcuts and local preferences, never request bodies or sessions.
 export function validateLibrary(input) {

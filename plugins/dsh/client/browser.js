@@ -13,7 +13,7 @@ function installBrowser(
   { slot, enhance, bindings, schedule, openPage, activeId, targets, initialURLs, visitPage },
 ) {
   const kind = WEB,
-    id = 'dsh-work-browser/' + kind
+    id = 'work-browser/' + kind
   const titles = new Map(),
     changes = new EventTarget()
   const side = ctx.sidebarRight

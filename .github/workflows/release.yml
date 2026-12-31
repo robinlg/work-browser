@@ -33,7 +33,7 @@ jobs:
 
   publish:
     needs: verify
-    if: github.repository == 'robinlg/dsh-plugin-dev-browser' && startsWith(github.ref, 'refs/tags/v')
+    if: github.repository == 'robinlg/work-browser' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: read
