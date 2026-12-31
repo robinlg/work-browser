@@ -10,6 +10,9 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         window.addSecondWorkspace = () => ctx.workspaces.create({ path: '__TEST_WORKSPACE__' })
         window.testArchived = () => ctx.workspaces.list.getSnapshot().archivedSessionIds
+        window.testArchive = id => ctx.uiWorkspace.archiveSession(id)
+        window.testWorkspace = id => ctx.workspaces.list.getSnapshot().items
+          .find(w => w.sessionIds.includes(id))?.workspaceId
         function Switch({ sessionId }) {
           const change = async (event) => {
             if (event.shiftKey) {

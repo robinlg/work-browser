@@ -64,6 +64,38 @@ module.exports = async function verify({ chromium, dir, root, child, stop }) {
     await nav.locator('.wb-main').waitFor()
     assert.equal(await nav.locator('.wb-branch button').count(), 2)
     assert.equal(await nav.locator('.wb-main').innerText(), '开发者浏览器')
+    if (process.argv.includes('--check-archive-home')) {
+      const active = p.locator('[data-test-session]').first()
+      const first = await active.getAttribute('data-test-session')
+      const original = await p.evaluate(id => window.testWorkspace(id), first)
+      await active.click({modifiers: ['Shift']})
+      await p.waitForFunction(id => {
+        const current = document.querySelector('[data-test-session]')?.dataset.testSession
+        return current && current !== id
+      }, first)
+      const second = await active.getAttribute('data-test-session')
+      const workspace = await p.evaluate(id => window.testWorkspace(id), second)
+      assert(workspace && workspace !== original)
+      await p.evaluate(id => window.testArchive(id), second)
+      await active.waitFor({state:'detached'})
+      async function openAfterArchive(expected) {
+        await home()
+        await p.locator('.wb-front:visible').waitFor()
+        const id = await p.locator('[data-sidebar-right-session][data-sidebar-right-panel]:visible')
+          .first().getAttribute('data-sidebar-right-session')
+        assert(id && id !== second && id !== first)
+        assert.equal(await p.evaluate(s => window.testWorkspace(s), id), expected)
+        assert.deepEqual(await p.evaluate(() => window.testArchived()), [second])
+        assert.equal(await p.locator('[data-row-key="session:' + id + '"]').isVisible(), false)
+        assert.equal(await p.getByText('请先打开工作区', {exact:true}).count(), 0)
+        return id
+      }
+      const homeId = await openAfterArchive(workspace)
+      await home()
+      await p.locator('[data-sidebar-right-session="' + homeId + '"] .wb-front:visible').waitFor()
+      console.log('PASS · 手动归档后在原工作区打开首页，重复点击不恢复旧聊天或显示占位行')
+      return
+    }
     const fixture = await (await import('./demo.js')).demo()
     servers.push(fixture)
     const openFixture = async (path = '/test') => {

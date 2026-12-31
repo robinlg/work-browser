@@ -799,7 +799,7 @@ function apply(ctx) {
       routing.syncDraftRows()
       schedule()
     }),
-    selectionStop = ctx.uiSession.adapter.current.subscribe(routing.syncDraftRows),
+    selectionStop = ctx.uiSession.adapter.current.subscribe(routing.selectionChanged),
     workspaceStop = ctx.workspaces.list.subscribe(schedule)
   ready.then(() => {
     if (!alive) return

@@ -3,6 +3,13 @@ function browserSessions(ctx, alive, notify, panel) {
   const side = ctx.sidebarRight
   const mounted = () => side.mounted.getSnapshot()
   const selected = () => ctx.uiSession.adapter.current.getSnapshot().key
+  // DSH clears the selection on manual archive too. Remember only the last
+  // selection in this window so we can look up its workspace, never reopen it.
+  let lastSelection = selected()
+  function selectionChanged() {
+    lastSelection = selected() || lastSelection
+    syncDraftRows()
+  }
   const links = new Map()
   // DSH measures rows during the React commit. A rule installed only on
   // the next animation frame would let the blank row shift other workspaces.
@@ -55,22 +62,26 @@ function browserSessions(ctx, alive, notify, panel) {
 
   async function choose(original, mode, name) {
     if (!alive() || selected() !== original) throw changed()
-    if (mode !== 'new' && original) {
+    const { items, archivedSessionIds } = ctx.workspaces.list.getSnapshot()
+    const current = original && !archivedSessionIds.includes(original) ? original : undefined
+    if (mode !== 'new' && current) {
       await reveal(original)
       return
     }
-    const { items } = ctx.workspaces.list.getSnapshot()
     const { byId } = ctx.sessions.list.getSnapshot()
-    // A transiently missing selection must never route a page to a different
-    // workspace just because it was active more recently.
-    const workspace = original ? items.find(w => w.sessionIds.includes(original))
-      : items.length === 1 ? items[0] : items.find(w => w.workspaceId === archive.lastWorkspace())
+    // Never move an active chat to a different workspace. When there is no
+    // selection, Home can start a fresh draft even with multiple workspaces.
+    const workspace = current ? items.find(w => w.sessionIds.includes(current))
+      : items.find(w => w.sessionIds.includes(original || lastSelection))
+        || items.find(w => w.workspaceId === archive.lastWorkspace())
+        || items.find(w => w.title === 'default-workspace')
+        || items[0]
     if (!workspace) throw Error('请先打开工作区')
     const session = await ctx.sessions.create({ workspaceId: workspace.workspaceId })
     if (!session || session === original || byId[session]) throw Error('未能创建独立会话')
     if (!alive() || selected() !== original) throw changed()
     const title = name || browserName
-    links.set(session, { previous: original, title })
+    links.set(session, { previous: current, title })
     syncDraftRows()
     await reveal(session)
   }
@@ -105,7 +116,7 @@ function browserSessions(ctx, alive, notify, panel) {
     side.focus(tabId, { reveal: true })
   }
   return {
-    archive, choose, returns, resume, selected, setPreviewSession, syncDraftRows,
+    archive, choose, returns, resume, selected, selectionChanged, setPreviewSession, syncDraftRows,
     dispose() { archive.dispose(); draftStyle.remove(); links.clear() },
   }
 }
