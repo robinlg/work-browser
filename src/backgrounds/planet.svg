@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 99">
+  <defs>
+    <radialGradient id="ds-ring" cx=".22" cy=".09" r=".96">
+      <stop stop-color="#fffbdf"/><stop offset=".3" stop-color="#ffc490"/><stop offset=".63" stop-color="#e588a4"/><stop offset=".93" stop-color="#7455a0"/><stop offset="1" stop-color="#a994df"/>
+    </radialGradient>
+    <linearGradient id="ds-ring2"><stop stop-color="#fcfaf7"/><stop offset=".5" stop-color="#ffc3ad"/><stop offset="1" stop-color="#e0c2ff"/></linearGradient>
+  </defs>
+  <g transform="rotate(-20 101 48)">
+    <ellipse cx="101" cy="48" rx="74" ry="10" stroke="url(#ds-ring2)" opacity=".5" stroke-width="4" fill="none"/>
+    <circle cx="101" cy="48" r="32" fill="url(#ds-ring)"/>
+    <path d="M27 48a74 10 0 0 0 148 0" fill="none" stroke="url(#ds-ring2)" stroke-width="4"/>
+    <path d="M23 48a78 13 0 0 0 156 0" fill="none" stroke="#ffeaf8" opacity=".77"/>
+  </g>
+  <circle cx="25" cy="25" r="4" fill="#d0e7ff"/>
+  <path fill="#fff" d="M163 56l1.4 6.6 6.6 1.4-6.6 1.4L163 72l-1.4-6.6L155 64l6.6-1.4Z"/>
+</svg>

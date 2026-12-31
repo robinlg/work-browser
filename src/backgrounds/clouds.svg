@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 282" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ds-cloud" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#f9ffff" stop-opacity=".92"/><stop offset="1" stop-color="#e8f5ff" stop-opacity=".08"/></linearGradient>
+    <linearGradient id="ds-ocean" x2="0" y2="1"><stop stop-color="#91c9fb"/><stop offset=".5" stop-color="#cceaff"/><stop offset="1" stop-color="#eef9ff"/></linearGradient>
+    <radialGradient id="ds-ray"><stop stop-color="#fffef2" stop-opacity=".84"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="740" height="282" fill="url(#ds-ocean)"/>
+  <ellipse cx="405" cy="4" rx="360" ry="163" fill="url(#ds-ray)"/>
+  <g fill="url(#ds-cloud)">
+    <path opacity=".56" d="M-5 52Q40 26 82 60Q121 50 134 68Q154 60 176 81Q231 76 255 103L-5 138Z"/>
+    <path opacity=".62" d="M316 99Q327 79 357 80Q385 60 405 81Q414 76 428 86Q454 81 467 110Z"/>
+    <path opacity=".94" d="M758 39Q734 30 713 56Q682 44 661 78Q626 65 613 92Q579 87 562 118Q525 115 502 143H761Z"/>
+    <path d="M-9 75Q15 60 39 83Q61 76 76 94Q104 83 127 107Q155 103 161 125Q186 117 203 139T265 163H-10Z"/>
+    <path d="M746 84Q706 70 691 98Q666 97 661 116Q642 109 623 128Q589 125 576 155Q535 146 514 183H750Z"/>
+  </g>
+</svg>

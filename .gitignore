@@ -1,0 +1,27 @@
+# Dependencies and local builds
+node_modules/
+*.tsbuildinfo
+*.tmp
+
+# DSH profiles and private data
+.local/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Test output and system files
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+
+# Installed by npm run setup
+/.runtime/
+!/runtime/bridge.node
+
+# DSH loads the bundled client directly from a checkout.
+!/dist/
+!/dist/client.js

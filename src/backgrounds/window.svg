@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 282" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="ds-wall" x2="1" y2=".37"><stop stop-color="#f7e3c5"/><stop offset=".42" stop-color="#fff3d3"/><stop offset="1" stop-color="#efcb94"/></linearGradient>
+    <filter id="ds-blur" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="ds-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.3"/></filter>
+    <path id="ds-leaf" d="M0 0C13-27 43-24 61-15C43-15 29 11 0 0Z"/>
+    <g id="ds-sprig" fill="#515833" stroke="#515833" stroke-width="1">
+      <path d="M-12 2Q77-11 215 13" stroke-width="2.3" fill="none"/>
+      <use href="#ds-leaf" transform="translate(6 0) rotate(207) scale(.98 .8)"/>
+      <use href="#ds-leaf" transform="translate(26 -2) rotate(248) scale(1.05 .95)"/>
+      <use href="#ds-leaf" transform="translate(58 -1) rotate(156) scale(.92 1.1)"/>
+      <use href="#ds-leaf" transform="translate(82 0) rotate(238) scale(1.22 .89)"/>
+      <use href="#ds-leaf" transform="translate(100 1) rotate(141) scale(1.07 .92)"/>
+      <use href="#ds-leaf" transform="translate(145 4) rotate(234) scale(1.3 1.07)"/>
+      <use href="#ds-leaf" transform="translate(160 7) rotate(132) scale(1.12 1)"/>
+    </g>
+  </defs>
+  <rect width="740" height="282" fill="url(#ds-wall)"/>
+  <g filter="url(#ds-blur)" transform="skewX(-40)" fill="#a66d3e" opacity=".21">
+    <rect x="-40" y="-20" width="110" height="340"/><rect x="294" y="-20" width="18" height="350"/><rect x="568" y="-20" width="25" height="350"/>
+    <path d="M0 130 974 13v22L0 151Z"/>
+  </g>
+  <g opacity=".24" filter="url(#ds-blur)"><use href="#ds-sprig" transform="translate(397 -9) rotate(-1) scale(1.35)"/><use href="#ds-sprig" transform="translate(662 161) rotate(-22) scale(1.42)"/></g>
+  <g opacity=".43" filter="url(#ds-soft)"><use href="#ds-sprig" transform="translate(509 48) rotate(-17) scale(1.17 .91)"/><use href="#ds-sprig" transform="translate(637 82) rotate(-39) scale(.98 .87)"/></g>
+  <g filter="url(#ds-blur)" opacity=".21"><use href="#ds-sprig" transform="translate(94 153) rotate(163) scale(1.02)"/></g>
+</svg>
