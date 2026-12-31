@@ -23,7 +23,7 @@ jobs:
       - run: npm test
       - name: Build and check the DSH package
         run: node scripts/pack-npm.mjs release
-      - run: npm publish release/*.tgz --ignore-scripts --access public --tag latest --dry-run
+      - run: npm publish ./release/*.tgz --ignore-scripts --access public --tag latest --dry-run
       - uses: actions/upload-artifact@v4
         with:
           name: npm-package
@@ -47,4 +47,4 @@ jobs:
         with:
           name: npm-package
           path: release
-      - run: npm publish release/*.tgz --ignore-scripts --provenance --access public --tag latest
+      - run: npm publish ./release/*.tgz --ignore-scripts --provenance --access public --tag latest
