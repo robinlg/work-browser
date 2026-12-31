@@ -34,6 +34,11 @@ if (require.main === module) {
   replace('extension.cjs', 'onFrame(key, data) {', "onFrame(key, data) { if(data.id<=4)console.log('WB-PROBE sent',data.id, data.jpeg?.length)")
   replace('page.js', 'if (id <= newest) return', "if (id<=4) post('probe', {info:'received '+id}); if (id <= newest) return")
   replace('page.js', "post('frameAck', { frameId: id })", "if(id<=4) post('probe',{info:'drawn '+id}); post('frameAck', { frameId: id })")
+  if (process.argv.includes('--stall-decode')) {
+    replace('page.js', 'await img.decode()', `if (!welcome.hidden) await new Promise(() => {})
+        await img.decode()`)
+    replace('page.js', 'img = await createImageBitmap', "post('probe',{info:'retry bitmap'}); img = await createImageBitmap")
+  }
   // Drop the first frame of a static page. The real transport must recover
   // without a navigation, extra user input, or toggling the DevTools dock.
   if (process.argv.includes('--drop-frame')) {
@@ -52,6 +57,11 @@ if (require.main === module) {
       if (Date.now() < resumeAt) return`)
   }
   const driver = '\n;(' + clickNetworkRow + ')(' + JSON.stringify(endpoint) + ')'
+  replace('bridge/packages/devtools/server.js', 'customizeDock(r.data.toString())',
+    `((source) => {
+      if (!source.includes('web-devtool:dock')) throw Error('Missing Dock side menu')
+      return source
+    })(customizeDock(r.data.toString()))`)
   replace('bridge/packages/devtools/server.js', '.end(network)', '.end(network + ' + JSON.stringify(driver) + ')')
   fs.appendFileSync(path.join(extension, 'page.js'), '\n;(' + driveBrowser + ')()')
   replace('extension.cjs', "case 'viewport':", "case 'probe': console.log('WB-PROBE', msg.info); break; case 'viewport':")
@@ -120,7 +130,10 @@ if (require.main === module) {
       fs.rmSync(folder, { recursive: true, force: true, maxRetries: 3 })
       if (process.argv.includes('--no-paint') && !output.includes('WB-PROBE recovering'))
         process.exitCode = 1
-      if (code || !output.includes('WB-PROBE PASS') || visits !== 1) process.exitCode = 1
+      if (process.argv.includes('--stall-decode') && !output.includes('WB-PROBE retry bitmap'))
+        process.exitCode = 1
+      if (code || !output.includes('WB-PROBE PASS') || !output.includes('WB-PROBE resized right dock') ||
+          visits !== 1) process.exitCode = 1
     })
   })
 }
@@ -130,6 +143,15 @@ exports.run = async () => {
   const draft = !!process.env.WORK_BROWSER_DRAFT
   assert(profile && path.basename(path.dirname(profile)).startsWith('work-browser-test-'))
   try {
+    // Exercise the packaged default and explicit override in the disposable profile only.
+    const setting = 'workbench.browser.showInTitleBar'
+    const settings = () => vscode.workspace.getConfiguration()
+    assert.equal(settings().inspect(setting).globalValue, undefined)
+    assert.equal(settings().get(setting), false)
+    await settings().update(setting, true, vscode.ConfigurationTarget.Global)
+    assert.equal(settings().get(setting), true)
+    await settings().update(setting, undefined, vscode.ConfigurationTarget.Global)
+    assert.equal(settings().get(setting), false)
     log('starting Work Browser')
     await vscode.commands.executeCommand('workBrowser.open')
     const exists = file => fs.existsSync(path.join(profile, file))
@@ -165,6 +187,17 @@ exports.run = async () => {
 
 function driveBrowser() {
   const probe = info => post('probe', { info })
+  window.addEventListener('message', e => {
+    if (e.source !== frame?.contentWindow || e.data?.type !== 'web-devtool:dock') return
+    const split = $('[data-web-devtool-split]')
+    if (document.body.dataset.webDevtoolDock !== 'right' || split.getAttribute('aria-orientation') !== 'vertical') return
+    const before = frame.clientWidth
+    split.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))
+    if (frame.clientWidth > before && canvas.clientWidth > 0) probe('resized right dock')
+  })
+  if (button.textContent.trim() || !button.querySelector('svg') ||
+      !button.getAttribute('aria-label') || !button.title.includes('F12'))
+    return probe('FAIL expected icon-only DevTools button with accessible name and F12 hint')
   probe('webview loaded')
   new MutationObserver(() => probe($('output').textContent)).observe($('output'), { childList: true })
   bar.value = '__SITE__'
@@ -201,6 +234,8 @@ function clickNetworkRow(endpoint) {
     const button = rows.find(row => row.textContent.includes(endpoint))?.querySelector('devtools-floating-button')
     if (!button) return
     clearInterval(timer)
+    // Change sides after capture. The original row must still quote successfully.
+    parent.postMessage({ type: 'web-devtool:dock', side: 'right' }, '*')
     setTimeout(() => button.click(), 500)
   }, 300)
 }

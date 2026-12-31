@@ -2,7 +2,7 @@
   "name": "work-browser",
   "displayName": "Work Browser",
   "publisher": "robinlg",
-  "version": "0.1.6",
+  "version": "0.1.10",
   "description": "在同一编辑器标签中浏览网页、打开 DevTools，并将 Network 请求引用到 WorkBuddy Code 对话。",
   "engines": { "vscode": "^1.100.0" },
   "repository": { "type": "git", "url": "https://github.com/robinlg/work-browser.git" },
@@ -10,8 +10,16 @@
   "files": ["extension.cjs", "chat-context.cjs", "page.html", "page.js", "input.js", "runtime", "bridge", "README.md"],
   "main": "./extension.cjs",
   "contributes": {
+    "configurationDefaults": {
+      "workbench.browser.showInTitleBar": false
+    },
     "commands": [
-      { "command": "workBrowser.open", "title": "Work Browser: 打开开发者浏览器" }
-    ]
+      { "command": "workBrowser.open", "title": "Work Browser: 打开开发者浏览器", "icon": "$(globe)" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "workBrowser.open", "group": "navigation@1" }
+      ]
+    }
   }
 }

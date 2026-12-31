@@ -31,12 +31,19 @@ module.exports = async function verifyDock({ p, canvas, tools, rows, snap }) {
     const top = await bar.boundingBox()
     assert(Math.abs(a.y - top.y - top.height) < 1)
     if (right) {
-      assert(Math.abs(a.x + a.width + 9 - b.x) < 1 && a.y === b.y && a.height === b.height)
+      assert(Math.abs(a.x + a.width + 1 - b.x) < 1 && a.y === b.y && a.height === b.height)
       assert(Math.abs(b.x + b.width - top.x - top.width) < 1)
     } else {
-      assert(Math.abs(a.y + a.height + 9 - b.y) < 1 && a.x === b.x && a.width === b.width)
+      assert(Math.abs(a.y + a.height + 1 - b.y) < 1 && a.x === b.x && a.width === b.width)
     }
     assert.equal(await split.getAttribute('aria-orientation'), right ? 'vertical' : 'horizontal')
+    const hit = await split.evaluate(el => {
+      const b = el.getBoundingClientRect(), vertical = b.width === 1
+      const x = b.left + b.width / 2, y = b.top + b.height / 2
+      return [Math.min(b.width, b.height), getComputedStyle(el).cursor,
+        [-3, 0, 3].every(d => document.elementFromPoint(x + (vertical ? d : 0), y + (vertical ? 0 : d)) === el)]
+    })
+    assert.deepEqual(hit, [1, right ? 'ew-resize' : 'ns-resize', true])
     return right ? b.width : b.height
   }
   async function drag(right, offset) {
@@ -132,7 +139,7 @@ module.exports = async function verifyDock({ p, canvas, tools, rows, snap }) {
   await dock('left')
   await ready()
   const left = await tools.boundingBox()
-  assert(Math.abs(left.x + left.width + 9 - (await screen.boundingBox()).x) < 1)
+  assert(Math.abs(left.x + left.width + 1 - (await screen.boundingBox()).x) < 1)
   const handle = await split.boundingBox()
   await p.mouse.move(handle.x + 4, handle.y + 25)
   await p.mouse.down()

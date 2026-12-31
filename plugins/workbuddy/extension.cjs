@@ -13,6 +13,8 @@ let browser
 exports.activate = async context => {
   const { createRuntime } = await import('./runtime/host.js')
   const { attachBridge } = await import('./bridge/packages/devtools/connection.js')
+  const { customizeDock } = await import('./bridge/packages/dock/menu.js')
+  const dockKey = 'workBrowser.dock.v1'
   const { formatQuote } = await import('./bridge/plugins/workbuddy/network.mjs')
   const views = new Map()
   // The profile is private to this extension. No IDE browser cookies or CDP port.
@@ -91,11 +93,11 @@ exports.activate = async context => {
         const link = await attachBridge(site, () => {
           if (tools === session) closeTools()
         }, end => browser.connect({ site, token }, end), {
-          title: '引用到 WorkBuddy Code 当前对话', allowSummary: true,
+          title: '引用到 WorkBuddy Code 当前对话', allowSummary: true, customizeDock,
         })
         if (tools !== session) return link.close()
         session.link = link
-        send({ type: 'tools', url: link.url })
+        send({ type: 'tools', url: link.url, layout: context.globalState.get(dockKey) })
       } catch {
         if (tools === session) closeTools()
         notice('无法连接 DevTools，请在网页加载完成后重试')
@@ -145,6 +147,10 @@ exports.activate = async context => {
             }
             break
           case 'toggle': await toggle(); break
+          case 'saveDock':
+            if (tools?.link && tools.link.url === msg.url)
+              await context.globalState.update(dockKey, msg.layout)
+            break
           case 'web-devtool:quote': await quote(msg); break
           case 'web-devtool:error':
             warn(quoteErrors.has(msg.message) ? msg.message : '无法生成请求快照，请刷新网页后重新选择 Network 请求。')
@@ -160,7 +166,9 @@ exports.activate = async context => {
     })
     const read = file => readFileSync(join(__dirname, file), 'utf8')
     view.html = read('page.html').replaceAll('__NONCE__', randomUUID())
-      .replace('__SCRIPT__', () => read('input.js') + '\n' + read('page.js').replace('__CHANNEL__', key))
+      .replace('__DOCK_CSS__', () => read('bridge/packages/dock/layout.css'))
+      .replace('__SCRIPT__', () => [read('input.js'), read('bridge/packages/dock/layout.js'),
+        read('page.js').replace('__CHANNEL__', key)].join('\n'))
   }
   context.subscriptions.push(vscode.commands.registerCommand('workBrowser.open', open))
 }

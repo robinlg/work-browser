@@ -73,22 +73,30 @@ window.addEventListener('keydown', e => {
   if (!e.repeat) button.click()
 }, true)
 
-function dock(url) {
-  frame?.remove()
+let toolsDock, toolsUrl
+function dock(url, layout) {
+  toolsDock?.dispose()
+  toolsDock = undefined
+  // Keep the original bridge URL for quote validation. Only the iframe URL
+  // includes the initial dock selection used by Chromium's main menu.
+  toolsUrl = url
   frame = undefined
   button.setAttribute('aria-pressed', String(!!url))
   if (!url) return
   frame = document.createElement('iframe')
   frame.title = 'DevTools Copilot'
-  frame.src = url
-  document.body.append(frame)
+  toolsDock = mountDevToolsDock(document.body, canvas, frame, url, () => post('toggle'), {
+    state: readDockState(layout),
+    save: layout => post('saveDock', { url, layout }),
+  })
 }
 window.addEventListener('message', async e => {
   const m = e.data
   if (frame && e.source === frame.contentWindow && e.origin === new URL(frame.src).origin) {
     if (m?.type === 'web-devtool:close') post('toggle')
+    if (m?.type === 'web-devtool:dock') toolsDock?.setSide(m.side)
     if (['web-devtool:quote', 'web-devtool:error'].includes(m?.type))
-      post(m.type, { url: frame.src, detail: m.detail, message: m.message })
+      post(m.type, { url: toolsUrl, detail: m.detail, message: m.message })
     return
   }
   if (m?.channel !== channel) return
@@ -99,7 +107,7 @@ window.addEventListener('message', async e => {
     }
     notice(m.text)
   }
-  if (m.type === 'tools') dock(m.url)
+  if (m.type === 'tools') dock(m.url, m.layout)
   if (m.type === 'state') {
     const s = m.state
     if (s.url && s.url !== address) bar.value = address = s.url
@@ -118,11 +126,21 @@ window.addEventListener('message', async e => {
   if (m.type === 'frame') {
     const { id, jpeg } = m.data
     if (id <= newest) return
+    // A visible webview can receive the first frame while Image.decode() is
+    // suspended. Decode the retransmission independently of that DOM image.
+    const retryFirstPaint = !welcome.hidden && newest > 0
     newest = id
+    let img
     try {
-      const img = new Image()
-      img.src = 'data:image/jpeg;base64,' + jpeg
-      await img.decode()
+      if (retryFirstPaint) {
+        const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(jpeg)
+          : Uint8Array.from(atob(jpeg), c => c.charCodeAt(0))
+        img = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }))
+      } else {
+        img = new Image()
+        img.src = 'data:image/jpeg;base64,' + jpeg
+        await img.decode()
+      }
       if (id !== newest) return
       if (canvas.width !== img.width) canvas.width = img.width
       if (canvas.height !== img.height) canvas.height = img.height
@@ -135,6 +153,8 @@ window.addEventListener('message', async e => {
     } catch {
       // Leave this frame unacknowledged so the browser can retry.
       if (id === newest) notice('网页画面解码失败，正在重试…')
+    } finally {
+      img?.close?.()
     }
   }
 })

@@ -16,7 +16,7 @@ try {
   copy(join(root, 'packages/core/input.js'), 'input.js')
   for (const file of ['host.js', 'main.cjs', 'prepare.js', 'electron.sha256'])
     copy(join(root, 'packages/runtime', file), 'runtime/' + file)
-  for (const path of ['packages/core/quote.mjs', 'packages/devtools', 'vendor/ws',
+  for (const path of ['packages/core/quote.mjs', 'packages/devtools', 'packages/dock', 'vendor/ws',
     'plugins/workbuddy/network.mjs'])
     copy(join(bridge, path), 'bridge/' + path)
   for (const dir of ['runtime', 'bridge'])
