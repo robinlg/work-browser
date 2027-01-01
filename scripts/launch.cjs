@@ -24,21 +24,9 @@ const app = '/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness'
 if (!fs.existsSync(app)) throw Error('请先安装 DeepSeek Harness 桌面版')
 let chromium
 if (verify) {
-  const caches = path.join(os.homedir(), '.npm', '_npx')
-  const candidates = [
-    process.env.DSH_WEB_DEVTOOL_PLAYWRIGHT,
-    path.join(pluginRoot, 'node_modules/playwright'),
-    ...(fs.existsSync(caches)
-      ? fs.readdirSync(caches).map((k) => path.join(caches, k, 'node_modules/playwright'))
-      : []),
-  ]
-  const pw = candidates.find(
-    (d) =>
-      d &&
-      fs.existsSync(path.join(d, 'package.json')) &&
-      JSON.parse(fs.readFileSync(path.join(d, 'package.json'))).version === '1.58.2',
-  )
-  if (!pw) throw Error('自动测试需要 Playwright 1.58.2')
+  const pw = process.env.DSH_WEB_DEVTOOL_PLAYWRIGHT || 'playwright'
+  const version = require('../package.json').devDependencies.playwright
+  if (require(pw + '/package.json').version !== version) throw Error('自动测试需要 Playwright ' + version)
   chromium = require(pw).chromium
 }
 const root = fs.mkdtempSync(path.join(os.tmpdir(), name + '-'))

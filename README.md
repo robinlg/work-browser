@@ -46,7 +46,9 @@ Work Browser 是 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deep
 
 ## 开发与打包
 
-在仓库根目录使用 Node.js 24 运行 `npm install`。浏览器可独立构建和测试。联调时请把 `work-browser` 和 `devtools-copilot` 克隆到同一父目录下，在两个仓库分别运行 `npm run build`。
+在仓库根目录使用 Node.js 24 运行 `npm ci`，按 [package-lock.json](package-lock.json) 安装开发依赖。更新依赖时请同时提交锁文件。
+
+Work Browser 仅适配 DSH，可独立构建和测试。联调时请把 `work-browser` 和 `devtools-copilot` 克隆到同一父目录下，在两个仓库分别运行 `npm run build`。
 
 | 命令 | 用途 |
 | --- | --- |

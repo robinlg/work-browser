@@ -95,7 +95,7 @@ bash scripts/install.sh "$HOME/Downloads/electron-v40.0.0-darwin-arm64.zip"
 前端开发与测试可直接执行以下命令。
 
 ```sh
-npm install
+npm ci
 npm run build
 npm test
 npm run test:desktop

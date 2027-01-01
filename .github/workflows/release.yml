@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - run: npm ci --ignore-scripts
       - run: npm test
       - name: Build and check the DSH package
         run: node scripts/pack-npm.mjs release
